@@ -2,7 +2,9 @@
 A GRPC and HTTP server mapping IP addresses to locations. Supports IPv4 and IPv6 and automatic dataset updates.
 
 ## Requirements
-Java 21. Also, too serve both, IPv4 and IPv6 lookup requests with city level location resolution, about 1.5GB of RAM are needed, since the datasets are stored there for faster access times. When HTTP or gRPC SSL is enabled, the server requires TLS 1.3 (hybrid X25519MLKEM768 when native OpenSSL/BoringSSL is available). Outbound GitHub downloads use TLS 1.3.
+Java 21. Serving both IPv4 and IPv6 lookups with city-level resolution requires about 1.5 GB of RAM for in-memory datasets. Optional application-side HTTP and gRPC TLS requires TLS 1.3. Native TLS prefers X25519MLKEM768 when supported, with classical groups available for compatible TLS 1.3 clients. Outbound GitHub API and dataset downloads require TLS 1.3.
+
+The [example Kubernetes deployment](kubernetes/README.md) instead terminates TLS at ingress.
 
 ### Building
 Build and create a runnable `jar` using maven:

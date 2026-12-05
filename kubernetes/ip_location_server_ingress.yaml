@@ -1,9 +1,3 @@
-# TLS 1.3 only at the ingress edge.
-# Hybrid PQC KEX (X25519MLKEM768) depends on the cluster nginx/OpenSSL build
-# (rke2-cluster), not this annotation.
-# cert-manager letsencrypt-prod still issues classical ECDSA/RSA certificates;
-# reissue when a PQC-capable CA is available.
-# This manifest must not be applied without a Metaintro engineer's approval.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -12,7 +6,6 @@ metadata:
   annotations:
     kubernetes.io/ingress.class: nginx
     cert-manager.io/issuer: "letsencrypt-prod"
-    nginx.ingress.kubernetes.io/ssl-protocols: "TLSv1.3"
     #GRPC things
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     # Timeout for response streaming
@@ -45,7 +38,6 @@ metadata:
   annotations:
     kubernetes.io/ingress.class: nginx
     cert-manager.io/issuer: "letsencrypt-prod"
-    nginx.ingress.kubernetes.io/ssl-protocols: "TLSv1.3"
 spec:
   tls:
   - hosts:

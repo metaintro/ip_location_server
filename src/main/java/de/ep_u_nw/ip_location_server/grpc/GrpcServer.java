@@ -78,7 +78,7 @@ public class GrpcServer extends Startable implements ServerInterceptor {
         this.ip6Database = ip6Database;
         this.address = new InetSocketAddress(InetAddress.getByName(host), port);
         this.server = NettyServerBuilder.forAddress(address).intercept(this)
-                .sslContext(TlsContexts.forServer(useSsl, letsEncryptDir))
+                .sslContext(TlsContexts.forGrpcServer(useSsl, letsEncryptDir))
                 .addService(new Endpoint()).build();
     }
 

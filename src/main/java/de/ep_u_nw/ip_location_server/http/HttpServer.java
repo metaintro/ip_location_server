@@ -79,7 +79,7 @@ public class HttpServer extends Startable {
         this.ip6Database = ip6Database;
         this.exceptionDetailsOverHttp = exceptionDetailsOverHttp;
         this.requestHandler = new RequestHandler();
-        this.sslContext = TlsContexts.forServer(useSsl, letsEncryptDir);
+        this.sslContext = TlsContexts.forHttpServer(useSsl, letsEncryptDir);
     }
 
     @Override
