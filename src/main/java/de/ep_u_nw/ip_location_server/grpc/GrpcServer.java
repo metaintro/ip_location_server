@@ -1,6 +1,5 @@
 package de.ep_u_nw.ip_location_server.grpc;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
@@ -27,6 +26,7 @@ import de.ep_u_nw.ip_location_server.grpc.generated.LookupResult;
 import de.ep_u_nw.ip_location_server.grpc.generated.IPLocationServiceGrpc.IPLocationServiceImplBase;
 import de.ep_u_nw.ip_location_server.http.HttpServer;
 import de.ep_u_nw.ip_location_server.util.Startable;
+import de.ep_u_nw.ip_location_server.util.TlsContexts;
 import io.grpc.Context;
 import io.grpc.Contexts;
 import io.grpc.Grpc;
@@ -38,10 +38,7 @@ import io.grpc.ServerCallHandler;
 import io.grpc.ServerInterceptor;
 import io.grpc.Status;
 import io.grpc.StatusException;
-import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;
-import io.grpc.netty.shaded.io.netty.handler.ssl.SslContext;
-import io.grpc.netty.shaded.io.netty.handler.ssl.SslContextBuilder;
-import io.grpc.netty.shaded.io.netty.handler.ssl.util.SelfSignedCertificate;
+import io.grpc.netty.NettyServerBuilder;
 import io.grpc.stub.StreamObserver;
 
 public class GrpcServer extends Startable implements ServerInterceptor {
@@ -81,30 +78,8 @@ public class GrpcServer extends Startable implements ServerInterceptor {
         this.ip6Database = ip6Database;
         this.address = new InetSocketAddress(InetAddress.getByName(host), port);
         this.server = NettyServerBuilder.forAddress(address).intercept(this)
-                .sslContext(generateSslContext(useSsl, letsEncryptDir))
+                .sslContext(TlsContexts.forServer(useSsl, letsEncryptDir))
                 .addService(new Endpoint()).build();
-    }
-
-    @java.lang.SuppressWarnings("resource")
-    private static SslContext generateSslContext(boolean useSsl, String letsEncryptDir)
-            throws SSLException, CertificateException, IOException {
-        if (useSsl) {
-            if (letsEncryptDir != null) {
-                LOGGER.info("Creating SslContext...");
-                return SslContextBuilder
-                        .forServer(
-                                new FileInputStream(letsEncryptDir + "/fullchain.pem"),
-                                new FileInputStream(letsEncryptDir + "/privkey.pem"))
-                        .build();
-            } else {
-                LOGGER.warning("Using self signed ssl certificate!");
-                SelfSignedCertificate snaikoil = new SelfSignedCertificate();
-                return SslContextBuilder.forServer(snaikoil.certificate(), snaikoil.privateKey()).build();
-            }
-        } else {
-            LOGGER.warning("Not using SSL!");
-            return null;
-        }
     }
 
     @Override
