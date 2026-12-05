@@ -1,6 +1,5 @@
 package de.ep_u_nw.ip_location_server.http;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -28,6 +27,7 @@ import de.ep_u_nw.ip_location_server.http.HttpException.InternalServerErrorExcep
 import de.ep_u_nw.ip_location_server.http.HttpException.MethodNotAllowedException;
 import de.ep_u_nw.ip_location_server.http.HttpException.NotFoundException;
 import de.ep_u_nw.ip_location_server.util.Startable;
+import de.ep_u_nw.ip_location_server.util.TlsContexts;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -51,8 +51,6 @@ import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.ssl.NotSslRecordException;
 import io.netty.handler.ssl.SslContext;
-import io.netty.handler.ssl.SslContextBuilder;
-import io.netty.handler.ssl.util.SelfSignedCertificate;
 
 public class HttpServer extends Startable {
     private final static Logger LOGGER = Logger.getLogger(HttpServer.class.getSimpleName());
@@ -81,29 +79,7 @@ public class HttpServer extends Startable {
         this.ip6Database = ip6Database;
         this.exceptionDetailsOverHttp = exceptionDetailsOverHttp;
         this.requestHandler = new RequestHandler();
-        this.sslContext = generateSslContext(useSsl, letsEncryptDir);
-    }
-
-    @java.lang.SuppressWarnings("resource")
-    private static SslContext generateSslContext(boolean useSsl, String letsEncryptDir)
-            throws SSLException, CertificateException, IOException {
-        if (useSsl) {
-            if (letsEncryptDir != null) {
-                LOGGER.info("Creating SslContext...");
-                return SslContextBuilder
-                        .forServer(
-                                new FileInputStream(letsEncryptDir + "/fullchain.pem"),
-                                new FileInputStream(letsEncryptDir + "/privkey.pem"))
-                        .build();
-            } else {
-                LOGGER.warning("Using self signed ssl certificate!");
-                SelfSignedCertificate snaikoil = new SelfSignedCertificate();
-                return SslContextBuilder.forServer(snaikoil.certificate(), snaikoil.privateKey()).build();
-            }
-        } else {
-            LOGGER.warning("Not using SSL!");
-            return null;
-        }
+        this.sslContext = TlsContexts.forServer(useSsl, letsEncryptDir);
     }
 
     @Override

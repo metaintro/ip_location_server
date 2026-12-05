@@ -11,6 +11,7 @@ import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
+import de.ep_u_nw.ip_location_server.util.TlsHttpClients;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -26,7 +27,7 @@ public abstract class IPDatabase<T> {
     public IPDatabase(boolean useGzip, int maxDownloadFileSize) {
         this.useGzip = useGzip;
         this.maxDownloadFileSize = maxDownloadFileSize;
-        this.httpClient = new OkHttpClient.Builder().followRedirects(true).build();
+        this.httpClient = TlsHttpClients.tls13Builder().followRedirects(true).build();
     }
 
     public boolean updateDatabase(String fetchUrl) {

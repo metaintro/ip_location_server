@@ -45,7 +45,7 @@ public class GitHubFileWatcher extends Startable {
         this.checkIntervallMs = checkIntervallMs;
         this.tag = tag;
         this.apiUrl = constructApiUrl(githubUser, githubRepo, githubFile);
-        this.httpClient = new OkHttpClient();
+        this.httpClient = TlsHttpClients.tls13Builder().build();
         this.lastCommit = queryLastCommit();
     }
 
