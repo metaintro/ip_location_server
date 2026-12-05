@@ -2,7 +2,7 @@
 A GRPC and HTTP server mapping IP addresses to locations. Supports IPv4 and IPv6 and automatic dataset updates.
 
 ## Requirements
-Java 21. Serving both IPv4 and IPv6 lookups with city-level resolution requires about 1.5 GB of RAM for in-memory datasets. Optional application-side HTTP and gRPC TLS requires TLS 1.3. Native TLS prefers X25519MLKEM768 when supported, with classical groups available for compatible TLS 1.3 clients. Outbound GitHub API and dataset downloads require TLS 1.3.
+Java 21. Serving both IPv4 and IPv6 lookups with city-level resolution requires about 1.5 GB of RAM for in-memory datasets. Optional application-side HTTP and gRPC TLS requires TLS 1.3. The application does not set key exchange groups. The bundled BoringSSL provider can negotiate X25519MLKEM768 and classical groups with its defaults; when native TLS is unavailable, the JDK provider supplies its own defaults. Outbound GitHub API and dataset downloads require TLS 1.3.
 
 The [example Kubernetes deployment](kubernetes/README.md) instead terminates TLS at ingress.
 

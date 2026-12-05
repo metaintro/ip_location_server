@@ -9,12 +9,12 @@ import java.util.logging.Logger;
 import javax.net.ssl.SSLException;
 
 import io.grpc.netty.GrpcSslContexts;
-import io.netty.handler.ssl.OpenSslContextOption;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslProtocols;
 import io.netty.handler.ssl.SslProvider;
 import io.netty.handler.ssl.util.SelfSignedCertificate;
+
 public final class TlsContexts {
     private static final Logger LOGGER = Logger.getLogger(TlsContexts.class.getSimpleName());
     private static final String SELF_SIGNED_FQDN = "localhost";
@@ -65,22 +65,6 @@ public final class TlsContexts {
         } else {
             builder.sslProvider(provider);
         }
-        builder.protocols(SslProtocols.TLS_v1_3);
-        if (SslProvider.isOptionSupported(provider, OpenSslContextOption.GROUPS)) {
-            try {
-                return builder.option(OpenSslContextOption.GROUPS,
-                        new String[] { "X25519MLKEM768", "X25519", "secp256r1", "secp384r1", "secp521r1" }).build();
-            } catch (SSLException withHybrid) {
-                try {
-                    SslContext context = builder.option(OpenSslContextOption.GROUPS, null).build();
-                    LOGGER.warning("Hybrid groups unavailable; using default native TLS 1.3 groups");
-                    return context;
-                } catch (SSLException withDefaults) {
-                    withDefaults.addSuppressed(withHybrid);
-                    throw withDefaults;
-                }
-            }
-        }
-        return builder.build();
+        return builder.protocols(SslProtocols.TLS_v1_3).build();
     }
 }
